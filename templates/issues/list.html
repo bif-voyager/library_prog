@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Журнал выдачи — АИС Библиотека{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="page-title mb-0"><i class="bi bi-journal-text"></i> Журнал выдачи</h2>
+    <a href="{{ url_for('issues.add') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Новая выдача
+    </a>
+</div>
+
+<!-- Фильтрация -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body py-3">
+        <form method="GET" action="{{ url_for('issues.list') }}" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small text-muted">Книга</label>
+                <select name="book_id" class="form-select">
+                    <option value="">— Все книги —</option>
+                    {% for book in books %}
+                    <option value="{{ book.id }}" {% if selected_book_id == book.id %}selected{% endif %}>
+                        {{ book.title }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small text-muted">Читатель</label>
+                <select name="reader_id" class="form-select">
+                    <option value="">— Все читатели —</option>
+                    {% for reader in readers %}
+                    <option value="{{ reader.id }}" {% if selected_reader_id == reader.id %}selected{% endif %}>
+                        {{ reader.full_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-fill">
+                    <i class="bi bi-funnel"></i> Фильтр
+                </button>
+                {% if selected_book_id or selected_reader_id %}
+                <a href="{{ url_for('issues.list') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-lg"></i> Сброс
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Таблица -->
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        {% if issues %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Книга</th>
+                        <th>Читатель</th>
+                        <th>Сотрудник</th>
+                        <th>Телефон</th>
+                        <th>Кол-во</th>
+                        <th>Дата выдачи</th>
+                        <th>Срок</th>
+                        <th>Возврат</th>
+                        <th class="text-center">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for issue in issues %}
+                    <tr class="{% if not issue.actual_return_date %}table-warning-light{% endif %}">
+                        <td>{{ issue.id }}</td>
+                        <td>{{ issue.book.title }}</td>
+                        <td>{{ issue.reader.full_name }}</td>
+                        <td>{{ issue.employee.full_name }}</td>
+                        <td>{{ issue.phone or '—' }}</td>
+                        <td>{{ issue.book_count }}</td>
+                        <td>{{ issue.issue_date.strftime('%d.%m.%Y') }}</td>
+                        <td>{{ issue.return_period or '—' }}</td>
+                        <td>
+                            {% if issue.actual_return_date %}
+                                <span class="badge bg-success">{{ issue.actual_return_date.strftime('%d.%m.%Y') }}</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Не возвращена</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center text-nowrap">
+                            {% if not issue.actual_return_date %}
+                            <form method="POST" action="{{ url_for('issues.return_book', id=issue.id) }}" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-outline-success me-1"
+                                        onclick="return confirm('Отметить книгу как возвращённую?')"
+                                        title="Вернуть книгу">
+                                    <i class="bi bi-check2-square"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                            <a href="{{ url_for('issues.edit', id=issue.id) }}" class="btn btn-sm btn-outline-primary me-1"
+                               title="Редактировать">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="POST" action="{{ url_for('issues.delete', id=issue.id) }}" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Вы уверены, что хотите удалить эту запись?')"
+                                        title="Удалить">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-journal-text" style="font-size: 2.5rem;"></i>
+            <p class="mt-2">Записи не найдены</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Главная — АИС Библиотека{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="page-title">
+        <i class="bi bi-speedometer2"></i> Панель управления
+    </h2>
+    <p class="text-muted">Автоматизированная информационная система учёта выдачи книг в библиотеке</p>
+</div>
+
+<!-- Карточки статистики -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4 col-lg">
+        <div class="card stat-card card-books">
+            <div class="card-body d-flex align-items-center">
+                <div class="stat-icon text-primary me-3">
+                    <i class="bi bi-journal-bookmark"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ stats.books }}</div>
+                    <div class="text-muted">Книг</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg">
+        <div class="card stat-card card-readers">
+            <div class="card-body d-flex align-items-center">
+                <div class="stat-icon text-success me-3">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ stats.readers }}</div>
+                    <div class="text-muted">Читателей</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg">
+        <div class="card stat-card card-employees">
+            <div class="card-body d-flex align-items-center">
+                <div class="stat-icon text-warning me-3">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ stats.employees }}</div>
+                    <div class="text-muted">Сотрудников</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg">
+        <div class="card stat-card card-issues">
+            <div class="card-body d-flex align-items-center">
+                <div class="stat-icon text-purple me-3">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ stats.issues }}</div>
+                    <div class="text-muted">Записей выдачи</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg">
+        <div class="card stat-card card-arrivals">
+            <div class="card-body d-flex align-items-center">
+                <div class="stat-icon text-teal me-3">
+                    <i class="bi bi-box-arrow-in-down"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ stats.arrivals }}</div>
+                    <div class="text-muted">Поступлений</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Последние выдачи -->
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-clock-history"></i> Последние выдачи</h5>
+    </div>
+    <div class="card-body p-0">
+        {% if recent_issues %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>№</th>
+                        <th>Книга</th>
+                        <th>Читатель</th>
+                        <th>Дата выдачи</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for issue in recent_issues %}
+                    <tr>
+                        <td>{{ issue.id }}</td>
+                        <td>{{ issue.book.title }}</td>
+                        <td>{{ issue.reader.full_name }}</td>
+                        <td>{{ issue.issue_date.strftime('%d.%m.%Y') }}</td>
+                        <td>
+                            {% if issue.actual_return_date %}
+                                <span class="badge bg-success"><i class="bi bi-check-lg"></i> Возвращена</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split"></i> На руках</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-4">
+            <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+            <p class="mt-2">Записей о выдаче пока нет</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

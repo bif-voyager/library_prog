@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Редактирование записи' if issue else 'Новая выдача' }} — АИС Библиотека{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="page-title">
+        <i class="bi bi-{% if issue %}pencil-square{% else %}plus-circle{% endif %}"></i>
+        {{ 'Редактирование записи о выдаче' if issue else 'Новая выдача книги' }}
+    </h2>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('issues.edit', id=issue.id) if issue else url_for('issues.add') }}">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="book_id" class="form-label">Книга <span class="text-danger">*</span></label>
+                    <select class="form-select" id="book_id" name="book_id" required>
+                        <option value="">— Выберите книгу —</option>
+                        {% for book in books %}
+                        <option value="{{ book.id }}"
+                                {% if issue and issue.book_id == book.id %}selected{% endif %}>
+                            {{ book.title }} ({{ book.author }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="reader_id" class="form-label">Читатель <span class="text-danger">*</span></label>
+                    <select class="form-select" id="reader_id" name="reader_id" required>
+                        <option value="">— Выберите читателя —</option>
+                        {% for reader in readers %}
+                        <option value="{{ reader.id }}"
+                                {% if issue and issue.reader_id == reader.id %}selected{% endif %}>
+                            {{ reader.full_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="employee_id" class="form-label">Сотрудник <span class="text-danger">*</span></label>
+                    <select class="form-select" id="employee_id" name="employee_id" required>
+                        <option value="">— Выберите сотрудника —</option>
+                        {% for emp in employees %}
+                        <option value="{{ emp.id }}"
+                                {% if issue and issue.employee_id == emp.id %}selected{% endif %}>
+                            {{ emp.full_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="phone" class="form-label">Телефон</label>
+                    <input type="text" class="form-control" id="phone" name="phone"
+                           value="{{ issue.phone if issue else '' }}"
+                           placeholder="+7 (XXX) XXX-XX-XX">
+                </div>
+                <div class="col-md-5 mb-3">
+                    <label for="address" class="form-label">Адрес</label>
+                    <input type="text" class="form-control" id="address" name="address"
+                           value="{{ issue.address if issue else '' }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="book_count" class="form-label">Кол-во книг</label>
+                    <input type="number" class="form-control" id="book_count" name="book_count"
+                           value="{{ issue.book_count if issue else '1' }}" min="1">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label for="issue_date" class="form-label">Дата выдачи <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control" id="issue_date" name="issue_date"
+                           value="{{ issue.issue_date.isoformat() if issue else '' }}" required>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="return_period" class="form-label">Срок выдачи</label>
+                    <input type="text" class="form-control" id="return_period" name="return_period"
+                           value="{{ issue.return_period if issue else '' }}"
+                           placeholder="Например: 14 дней">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="actual_return_date" class="form-label">Фактическая дата возврата</label>
+                    <input type="date" class="form-control" id="actual_return_date" name="actual_return_date"
+                           value="{{ issue.actual_return_date.isoformat() if issue and issue.actual_return_date else '' }}">
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i> {{ 'Сохранить' if issue else 'Добавить' }}
+                </button>
+                <a href="{{ url_for('issues.list') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Назад к журналу
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

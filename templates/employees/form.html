@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Редактирование сотрудника' if employee else 'Добавление сотрудника' }} — АИС Библиотека{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="page-title">
+        <i class="bi bi-{% if employee %}pencil-square{% else %}plus-circle{% endif %}"></i>
+        {{ 'Редактирование сотрудника' if employee else 'Добавление сотрудника' }}
+    </h2>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('employees.edit', id=employee.id) if employee else url_for('employees.add') }}">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="full_name" class="form-label">ФИО <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="full_name" name="full_name"
+                           value="{{ employee.full_name if employee else '' }}" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="position" class="form-label">Должность <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="position" name="position"
+                           value="{{ employee.position if employee else '' }}" required
+                           placeholder="Например: Библиотекарь">
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i> {{ 'Сохранить' if employee else 'Добавить' }}
+                </button>
+                <a href="{{ url_for('employees.list') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Назад к списку
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
